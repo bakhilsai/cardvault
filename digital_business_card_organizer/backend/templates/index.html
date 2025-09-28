@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Your Cards{% endblock %}
+
+{% block content %}
+    <div class="card-management">
+        <div class="add-card-form">
+            <h2>Add a New Card</h2>
+            <form action="{{ url_for('add_card') }}" method="post" enctype="multipart/form-data">
+                Name: <input type="text" name="name" required><br>
+                Phone: <input type="text" name="phone"><br>
+                Email: <input type="email" name="email"><br>
+                Website: <input type="text" name="website"><br>
+                Category: <input type="text" name="category"><br>
+                Front Image: <input type="file" name="front_image"><br>
+                Back Image: <input type="file" name="back_image"><br>
+                <input type="submit" value="Add Card">
+            </form>
+        </div>
+        <div class="search-filter-form">
+            <h2>Search & Filter Cards</h2>
+            <form action="{{ url_for('index') }}" method="get">
+                <input type="text" name="search" placeholder="Search by name..." value="{{ request.args.get('search', '') }}">
+                <input type="text" name="category" placeholder="Filter by category..." value="{{ request.args.get('category', '') }}">
+                <input type="submit" value="Search">
+            </form>
+        </div>
+    </div>
+
+    <h2>Your Cards</h2>
+    <div class="card-grid">
+        {% for card in cards %}
+        <div class="card">
+            <strong>{{ card.name }}</strong><br>
+            Phone: {{ card.phone }}<br>
+            Email: {{ card.email }}<br>
+            Website: <a href="{{ card.website }}" target="_blank">{{ card.website }}</a><br>
+            Category: {{ card.category }}<br>
+            {% if card.front_image_path %}
+                <img src="{{ url_for('uploaded_file', filename=card.front_image_path.split('/')[-1]) }}" class="card-image"><br>
+            {% endif %}
+            {% if card.back_image_path %}
+                <img src="{{ url_for('uploaded_file', filename=card.back_image_path.split('/')[-1]) }}" class="card-image"><br>
+            {% endif %}
+            <a href="{{ url_for('delete_card', card_id=card.id) }}">Delete</a>
+        </div>
+        {% endfor %}
+    </div>
+{% endblock %}
